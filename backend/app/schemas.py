@@ -55,7 +55,7 @@ class EmployeeData(BaseModel):
     JobRole: str
     JobSatisfaction: int = Field(..., ge=1, le=4)
     MaritalStatus: str = Field(..., description="Single, Married, Divorced")
-    MonthlyIncome: int = Field(..., ge=1000, le=25000)
+    MonthlyIncome: int = Field(..., ge=100, le=25000)
     MonthlyRate: int = Field(..., ge=2000, le=30000)
     NumCompaniesWorked: int = Field(..., ge=0, le=10)
     OverTime: str = Field(..., description="Yes or No")
