@@ -102,11 +102,24 @@ async def predict_churn(
             "YearsWithCurrManager": employee.YearsWithCurrManager,
         }
         
+        # DEBUG: Write to file
+        import json
+        with open("prediction_debug.log", "a") as f:
+            f.write(f"\n--- PREDICTION {pd.Timestamp.now()} ---\n")
+            f.write(json.dumps(input_data, indent=2, default=str))
+            f.write("\n")
+        
         # Create DataFrame for prediction
         df = pd.DataFrame([input_data])
         
         # Get prediction probability
         probability = model.predict_proba(df)[0, 1]
+        
+        with open("prediction_debug.log", "a") as f:
+            f.write(f"PROBABILITY: {probability}\n")
+            f.write(f"Risk Level: {get_risk_level(probability)}\n")
+            f.write("------------------------------------------\n")
+
         risk_level = get_risk_level(probability)
         
         # Log prediction to database

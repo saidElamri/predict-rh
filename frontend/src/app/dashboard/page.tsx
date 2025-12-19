@@ -1,8 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { 
+  BarChart2, 
+  AlertTriangle, 
+  CheckCircle,
+} from 'lucide-react';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
@@ -23,8 +27,6 @@ const JOB_ROLES = [
   'Manufacturing Director', 'Healthcare Representative', 'Manager',
   'Sales Representative', 'Research Director', 'Human Resources'
 ];
-const EDUCATION_FIELDS = ['Life Sciences', 'Medical', 'Marketing', 'Technical Degree', 'Human Resources', 'Other'];
-const BUSINESS_TRAVEL = ['Non-Travel', 'Travel_Rarely', 'Travel_Frequently'];
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -34,37 +36,38 @@ export default function DashboardPage() {
   const [retentionPlan, setRetentionPlan] = useState<RetentionPlan | null>(null);
   const [loadingPlan, setLoadingPlan] = useState(false);
 
+  // Default values reset to neutral/low to avoid "happy bias"
   const [formData, setFormData] = useState({
-    Age: 35,
+    Age: 30,
     BusinessTravel: 'Travel_Rarely',
-    DailyRate: 1200,
+    DailyRate: 800,
     Department: 'Sales',
-    DistanceFromHome: 10,
+    DistanceFromHome: 5,
     Education: 3,
     EducationField: 'Life Sciences',
-    EnvironmentSatisfaction: 3,
+    EnvironmentSatisfaction: 2,
     Gender: 'Male',
-    HourlyRate: 65,
+    HourlyRate: 50,
     JobInvolvement: 3,
-    JobLevel: 2,
+    JobLevel: 1,
     JobRole: 'Sales Executive',
     JobSatisfaction: 2,
-    MaritalStatus: 'Married',
-    MonthlyIncome: 6000,
-    MonthlyRate: 15000,
-    NumCompaniesWorked: 3,
+    MaritalStatus: 'Single',
+    MonthlyIncome: 4000,
+    MonthlyRate: 10000,
+    NumCompaniesWorked: 1,
     OverTime: 'No',
-    PercentSalaryHike: 15,
+    PercentSalaryHike: 12,
     PerformanceRating: 3,
     RelationshipSatisfaction: 3,
-    StockOptionLevel: 1,
-    TotalWorkingYears: 10,
-    TrainingTimesLastYear: 3,
+    StockOptionLevel: 0,
+    TotalWorkingYears: 6,
+    TrainingTimesLastYear: 2,
     WorkLifeBalance: 3,
-    YearsAtCompany: 5,
-    YearsInCurrentRole: 3,
+    YearsAtCompany: 2,
+    YearsInCurrentRole: 2,
     YearsSinceLastPromotion: 1,
-    YearsWithCurrManager: 3,
+    YearsWithCurrManager: 2,
     employee_id: '',
   });
 
@@ -76,11 +79,6 @@ export default function DashboardPage() {
   }, [router]);
 
   const getToken = () => localStorage.getItem('token');
-
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    router.push('/');
-  };
 
   const handlePredict = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,7 +111,6 @@ export default function DashboardPage() {
       const data: PredictionResult = await response.json();
       setPrediction(data);
 
-      // Auto-generate retention plan if high risk
       if (data.churn_probability > 0.5) {
         generateRetentionPlan(data.churn_probability);
       }
@@ -126,32 +123,17 @@ export default function DashboardPage() {
 
   const generateRetentionPlan = async (probability: number) => {
     setLoadingPlan(true);
-
     try {
       const token = getToken();
-      
-      // Try LLM-based first, fallback to rule-based
       let response = await fetch(`${API_URL}/retention/generate-retention-plan`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          Age: formData.Age,
-          Department: formData.Department,
-          JobRole: formData.JobRole,
-          JobSatisfaction: formData.JobSatisfaction,
-          PerformanceRating: formData.PerformanceRating,
-          churn_probability: probability,
-          EnvironmentSatisfaction: formData.EnvironmentSatisfaction,
-          WorkLifeBalance: formData.WorkLifeBalance,
-          MonthlyIncome: formData.MonthlyIncome,
-          YearsAtCompany: formData.YearsAtCompany,
-        }),
+        body: JSON.stringify({ ...formData, churn_probability: probability }),
       });
 
-      // If LLM fails, use fallback
       if (!response.ok) {
         response = await fetch(`${API_URL}/retention/generate-fallback`, {
           method: 'POST',
@@ -159,18 +141,7 @@ export default function DashboardPage() {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`,
           },
-          body: JSON.stringify({
-            Age: formData.Age,
-            Department: formData.Department,
-            JobRole: formData.JobRole,
-            JobSatisfaction: formData.JobSatisfaction,
-            PerformanceRating: formData.PerformanceRating,
-            churn_probability: probability,
-            EnvironmentSatisfaction: formData.EnvironmentSatisfaction,
-            WorkLifeBalance: formData.WorkLifeBalance,
-            MonthlyIncome: formData.MonthlyIncome,
-            YearsAtCompany: formData.YearsAtCompany,
-          }),
+          body: JSON.stringify({ ...formData, churn_probability: probability }),
         });
       }
 
@@ -187,203 +158,219 @@ export default function DashboardPage() {
 
   const getRiskColor = (level: string) => {
     switch (level) {
-      case 'High': return 'risk-high';
-      case 'Medium': return 'risk-medium';
-      default: return 'risk-low';
+      case 'High': return 'text-red-600 bg-red-50 border-red-200';
+      case 'Medium': return 'text-yellow-600 bg-yellow-50 border-yellow-200';
+      default: return 'text-green-600 bg-green-50 border-green-200';
     }
   };
 
   return (
-    <main className="min-h-screen">
-      {/* Header */}
-      <header className="glass sticky top-0 z-50">
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-          <Link href="/" className="flex items-center space-x-2">
-            <span className="text-2xl">🎯</span>
-            <span className="text-xl font-bold gradient-text">RetentionAI</span>
-          </Link>
-          <button onClick={handleLogout} className="text-dark-300 hover:text-white transition-colors">
-            Logout
-          </button>
-        </nav>
+    <>
+      <header className="mb-8 flex justify-between items-center">
+         <div>
+          <h1 className="text-2xl font-bold text-slate-900">Employee Risk Analysis</h1>
+          <p className="text-slate-500">Enter employee data to predict turnover risk.</p>
+         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid lg:grid-cols-2 gap-8">
-          {/* Employee Form */}
-          <div className="card p-6">
-            <h2 className="text-xl font-bold text-white mb-6">Employee Information</h2>
-            
-            <form onSubmit={handlePredict} className="space-y-4">
+      <div className="grid lg:grid-cols-3 gap-8 items-start">
+        
+        {/* Input Form Column */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="card-saas p-6">
+            <form onSubmit={handlePredict} className="space-y-6">
               {error && (
-                <div className="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-xl text-sm">
-                  {error}
+                <div className="bg-red-50 text-red-600 px-4 py-3 rounded-lg text-sm border border-red-200 flex items-center gap-2">
+                  <AlertTriangle size={16} /> {error}
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="form-field">
-                  <label className="form-label">Age</label>
-                  <input type="number" className="input" value={formData.Age}
-                    onChange={(e) => setFormData({...formData, Age: parseInt(e.target.value)})} min={18} max={70} />
-                </div>
-                <div className="form-field">
-                  <label className="form-label">Gender</label>
-                  <select className="select" value={formData.Gender}
-                    onChange={(e) => setFormData({...formData, Gender: e.target.value})}>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="form-field">
-                  <label className="form-label">Department</label>
-                  <select className="select" value={formData.Department}
-                    onChange={(e) => setFormData({...formData, Department: e.target.value})}>
-                    {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
-                  </select>
-                </div>
-                <div className="form-field">
-                  <label className="form-label">Job Role</label>
-                  <select className="select" value={formData.JobRole}
-                    onChange={(e) => setFormData({...formData, JobRole: e.target.value})}>
-                    {JOB_ROLES.map(r => <option key={r} value={r}>{r}</option>)}
-                  </select>
+              {/* Section: Core Info */}
+              <div className="pb-4 border-b border-slate-100">
+                <h3 className="text-sm font-semibold text-slate-900 mb-4 uppercase tracking-wider">Demographics</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="label-saas">Age</label>
+                    <input type="number" className="input-saas" value={formData.Age || ''}
+                      onChange={(e) => setFormData({...formData, Age: parseInt(e.target.value) || 0})} />
+                  </div>
+                  <div>
+                    <label className="label-saas">Gender</label>
+                    <select className="select-saas" value={formData.Gender}
+                      onChange={(e) => setFormData({...formData, Gender: e.target.value})}>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="form-field">
-                  <label className="form-label">Monthly Income ($)</label>
-                  <input type="number" className="input" value={formData.MonthlyIncome}
-                    onChange={(e) => setFormData({...formData, MonthlyIncome: parseInt(e.target.value)})} />
+              {/* Section: Job Info */}
+              <div className="pb-4 border-b border-slate-100">
+                <h3 className="text-sm font-semibold text-slate-900 mb-4 uppercase tracking-wider">Role & Compensation</h3>
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label className="label-saas">Department</label>
+                    <select className="select-saas" value={formData.Department}
+                      onChange={(e) => setFormData({...formData, Department: e.target.value})}>
+                      {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="label-saas">Job Role</label>
+                    <select className="select-saas" value={formData.JobRole}
+                      onChange={(e) => setFormData({...formData, JobRole: e.target.value})}>
+                      {JOB_ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                  </div>
                 </div>
-                <div className="form-field">
-                  <label className="form-label">Years at Company</label>
-                  <input type="number" className="input" value={formData.YearsAtCompany}
-                    onChange={(e) => setFormData({...formData, YearsAtCompany: parseInt(e.target.value)})} min={0} />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="form-field">
-                  <label className="form-label">Job Satisfaction (1-4)</label>
-                  <input type="number" className="input" value={formData.JobSatisfaction}
-                    onChange={(e) => setFormData({...formData, JobSatisfaction: parseInt(e.target.value)})} min={1} max={4} />
-                </div>
-                <div className="form-field">
-                  <label className="form-label">Environment Satisfaction (1-4)</label>
-                  <input type="number" className="input" value={formData.EnvironmentSatisfaction}
-                    onChange={(e) => setFormData({...formData, EnvironmentSatisfaction: parseInt(e.target.value)})} min={1} max={4} />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="form-field">
-                  <label className="form-label">Work-Life Balance (1-4)</label>
-                  <input type="number" className="input" value={formData.WorkLifeBalance}
-                    onChange={(e) => setFormData({...formData, WorkLifeBalance: parseInt(e.target.value)})} min={1} max={4} />
-                </div>
-                <div className="form-field">
-                  <label className="form-label">Performance Rating (1-4)</label>
-                  <input type="number" className="input" value={formData.PerformanceRating}
-                    onChange={(e) => setFormData({...formData, PerformanceRating: parseInt(e.target.value)})} min={1} max={4} />
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="label-saas">Monthly Income ($)</label>
+                    <input type="number" className="input-saas" value={formData.MonthlyIncome || ''}
+                      onChange={(e) => setFormData({...formData, MonthlyIncome: parseInt(e.target.value) || 0})} />
+                  </div>
+                  <div>
+                    <label className="label-saas">Overtime</label>
+                    <select className="select-saas" value={formData.OverTime}
+                      onChange={(e) => setFormData({...formData, OverTime: e.target.value})}>
+                      <option value="No">No</option>
+                      <option value="Yes">Yes</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="form-field">
-                  <label className="form-label">Overtime</label>
-                  <select className="select" value={formData.OverTime}
-                    onChange={(e) => setFormData({...formData, OverTime: e.target.value})}>
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                  </select>
-                </div>
-                <div className="form-field">
-                  <label className="form-label">Business Travel</label>
-                  <select className="select" value={formData.BusinessTravel}
-                    onChange={(e) => setFormData({...formData, BusinessTravel: e.target.value})}>
-                    {BUSINESS_TRAVEL.map(t => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
-                  </select>
+              {/* Section: Satisfaction Metrics */}
+              <div className="pb-4 border-b border-slate-100">
+                <h3 className="text-sm font-semibold text-slate-900 mb-4 uppercase tracking-wider bg-yellow-50 inline-block px-2 py-1 rounded text-yellow-800">Key Risk Indicators (1-4)</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div className="space-y-1">
+                    <label className="label-saas whitespace-nowrap">Job Satisf.</label>
+                    <input type="number" className="input-saas" value={formData.JobSatisfaction || ''}
+                      onChange={(e) => setFormData({...formData, JobSatisfaction: parseInt(e.target.value) || 0})} min={1} max={4} />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="label-saas whitespace-nowrap">Env. Satisf.</label>
+                    <input type="number" className="input-saas" value={formData.EnvironmentSatisfaction || ''}
+                      onChange={(e) => setFormData({...formData, EnvironmentSatisfaction: parseInt(e.target.value) || 0})} min={1} max={4} />
+                  </div>
+                   <div className="space-y-1">
+                    <label className="label-saas whitespace-nowrap">Work-Life</label>
+                    <input type="number" className="input-saas" value={formData.WorkLifeBalance || ''}
+                      onChange={(e) => setFormData({...formData, WorkLifeBalance: parseInt(e.target.value) || 0})} min={1} max={4} />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="label-saas whitespace-nowrap">Performance</label>
+                    <input type="number" className="input-saas" value={formData.PerformanceRating || ''}
+                      onChange={(e) => setFormData({...formData, PerformanceRating: parseInt(e.target.value) || 0})} min={1} max={4} />
+                  </div>
                 </div>
               </div>
+              
+              {/* Section: Tenure */}
+              <div>
+                 <h3 className="text-sm font-semibold text-slate-900 mb-4 uppercase tracking-wider">Tenure & History</h3>
+                 <div className="grid grid-cols-3 gap-4">
+                    <div>
+                      <label className="label-saas">Years at Co.</label>
+                      <input type="number" className="input-saas" value={formData.YearsAtCompany || ''}
+                        onChange={(e) => setFormData({...formData, YearsAtCompany: parseInt(e.target.value) || 0})} />
+                    </div>
+                    <div>
+                      <label className="label-saas">In Current Role</label>
+                      <input type="number" className="input-saas" value={formData.YearsInCurrentRole || ''}
+                        onChange={(e) => setFormData({...formData, YearsInCurrentRole: parseInt(e.target.value) || 0})} />
+                    </div>
+                     <div>
+                      <label className="label-saas">Since Promo</label>
+                      <input type="number" className="input-saas" value={formData.YearsSinceLastPromotion || ''}
+                        onChange={(e) => setFormData({...formData, YearsSinceLastPromotion: parseInt(e.target.value) || 0})} />
+                    </div>
+                 </div>
+              </div>
 
-              <button type="submit" disabled={loading} className="w-full btn-primary mt-6">
-                {loading ? 'Analyzing...' : 'Predict Churn Risk'}
-              </button>
+
+              <div className="pt-4 flex justify-end">
+                <button type="submit" disabled={loading} className={`btn-primary w-full sm:w-auto ${loading ? 'opacity-75 cursor-not-allowed' : ''}`}>
+                  {loading ? (
+                     <>
+                       <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></span>
+                       Processing...
+                     </>
+                  ) : (
+                    <>
+                      Run Prediction Model
+                    </>
+                  )}
+                </button>
+              </div>
             </form>
           </div>
+        </div>
 
-          {/* Results Panel */}
-          <div className="space-y-6">
-            {/* Prediction Result */}
-            <div className="card p-6">
-              <h2 className="text-xl font-bold text-white mb-6">Prediction Result</h2>
-              
-              {!prediction ? (
-                <div className="text-center py-12 text-dark-400">
-                  <div className="text-4xl mb-4">📊</div>
-                  <p>Fill in the employee information and click "Predict Churn Risk"</p>
+        {/* Results Column */}
+        <div className="space-y-6">
+          {prediction ? (
+            <div className="card-saas overflow-hidden border-t-4" style={{ borderColor: prediction.risk_level === 'High' ? '#dc2626' : prediction.risk_level === 'Medium' ? '#ca8a04' : '#16a34a' }}>
+              <div className="p-6">
+                <h3 className="text-slate-500 font-medium text-sm uppercase tracking-wider mb-2">Churn Probability</h3>
+                <div className="flex items-baseline gap-2 mb-4">
+                  <span className="text-5xl font-extrabold text-slate-900">
+                    {(prediction.churn_probability * 100).toFixed(1)}%
+                  </span>
                 </div>
-              ) : (
-                <div className="space-y-6">
-                  <div className="text-center">
-                    <div className="text-6xl font-bold gradient-text mb-2">
-                      {(prediction.churn_probability * 100).toFixed(1)}%
-                    </div>
-                    <p className="text-dark-400">Churn Probability</p>
-                  </div>
-
-                  <div className="flex justify-center">
-                    <span className={`px-6 py-3 rounded-full text-lg font-semibold ${getRiskColor(prediction.risk_level)}`}>
-                      {prediction.risk_level} Risk
-                    </span>
-                  </div>
-
-                  {prediction.churn_probability > 0.5 && (
-                    <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-center">
-                      <p className="text-red-400">
-                        ⚠️ High attrition risk detected. Retention plan generated below.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Retention Plan */}
-            {(loadingPlan || retentionPlan) && (
-              <div className="card p-6">
-                <h2 className="text-xl font-bold text-white mb-6 flex items-center">
-                  <span className="mr-2">🤖</span>
-                  AI Retention Plan
-                </h2>
                 
-                {loadingPlan ? (
-                  <div className="text-center py-8">
-                    <div className="animate-spin text-4xl mb-4">⚙️</div>
-                    <p className="text-dark-400">Generating personalized retention plan...</p>
-                  </div>
-                ) : retentionPlan && (
-                  <div className="space-y-4">
-                    {retentionPlan.retention_plan.map((action, index) => (
-                      <div key={index} className="flex items-start space-x-3 p-4 bg-primary-500/10 rounded-xl border border-primary-500/30">
-                        <span className="flex-shrink-0 w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold">
-                          {index + 1}
-                        </span>
-                        <p className="text-dark-200">{action}</p>
-                      </div>
-                    ))}
-                  </div>
+                <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${getRiskColor(prediction.risk_level)}`}>
+                  {prediction.risk_level} Risk
+                </div>
+
+                {prediction.churn_probability > 0.5 && (
+                   <div className="mt-6 p-4 bg-red-50 rounded-lg border border-red-100">
+                     <div className="flex items-start gap-3">
+                       <AlertTriangle className="text-red-500 shrink-0 mt-0.5" size={18} />
+                       <p className="text-sm text-red-800 font-medium">Immediate Action Required. The model detects high flight risk indicators.</p>
+                     </div>
+                   </div>
                 )}
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="card-saas p-6 flex flex-col items-center justify-center text-center h-48 border-dashed border-2 bg-slate-50">
+              <BarChart2 className="text-slate-300 mb-3" size={48} />
+              <p className="text-slate-500 font-medium">Awaiting Data...</p>
+              <p className="text-slate-400 text-sm">Run the prediction to see results</p>
+            </div>
+          )}
+
+          {/* Retention Plan */}
+          {loadingPlan && (
+            <div className="card-saas p-6 space-y-4 animate-pulse">
+              <div className="h-4 bg-slate-100 rounded w-1/2"></div>
+              <div className="h-20 bg-slate-100 rounded"></div>
+              <div className="h-20 bg-slate-100 rounded"></div>
+            </div>
+          )}
+
+          {retentionPlan && (
+            <div className="card-saas p-6 bg-gradient-to-b from-white to-slate-50">
+               <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
+                 <CheckCircle className="text-primary-600" size={20} />
+                 Retention Strategy
+               </h3>
+               <div className="space-y-3">
+                 {retentionPlan.retention_plan.map((item, idx) => (
+                   <div key={idx} className="flex gap-3 text-sm text-slate-600 p-3 bg-white border border-slate-100 rounded shadow-sm">
+                     <span className="font-bold text-primary-500">{idx + 1}.</span>
+                     {item}
+                   </div>
+                 ))}
+               </div>
+            </div>
+          )}
         </div>
+
       </div>
-    </main>
+    </>
   );
 }

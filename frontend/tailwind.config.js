@@ -8,43 +8,30 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Human Design Palette
+        // Clean SaaS Palette
         primary: {
           50: '#eef2ff',
           100: '#e0e7ff',
           200: '#c7d2fe',
           300: '#a5b4fc',
           400: '#818cf8',
-          500: '#6366f1', // Soft Indigo
+          500: '#6366f1', // Main Indigo
           600: '#4f46e5',
           700: '#4338ca',
           800: '#3730a3',
           900: '#312e81',
-          950: '#1e1b4b',
         },
-        surface: {
-          50: '#f8fafc',  // Slate 50
-          100: '#f1f5f9', // Slate 100
-          200: '#e2e8f0', // Slate 200
-          300: '#cbd5e1', // Slate 300
-          400: '#94a3b8',
-          500: '#64748b',
-          600: '#475569',
-          700: '#334155',
-          800: '#1e293b',
-          900: '#0f172a', // Slate 900
-        },
-        // Semantic Risk Colors (Softer)
-        risk: {
-          low: '#10b981',    // Emerald
-          medium: '#f59e0b', // Amber
-          high: '#f43f5e',   // Rose
-        }
       },
       borderRadius: {
-        '3xl': '1.5rem',
-        '4xl': '2rem',
+        'lg': '0.5rem',
+        'xl': '0.75rem',
+        '2xl': '1rem',
       },
+      boxShadow: {
+        'subtle': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+        'card': '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)',
+        'float': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)',
+      }
     },
   },
   plugins: [],

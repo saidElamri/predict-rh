@@ -1,177 +1,79 @@
-# 🎯 RetentionAI
+# RetentionAI
 
-**HR Decision Support System for Employee Churn Prediction**
+A full-stack employee retention analysis platform designed to predict turnover risk and generate actionable retention strategies using machine learning.
 
-RetentionAI is a full-stack application that predicts employee resignation risk using supervised machine learning and generates personalized retention plans using Generative AI.
+## Overview
 
-## ✨ Features
+RetentionAI leverages historical employee data to identify key metrics associated with turnover. It utilizes a Random Forest classifier to estimate churn probability and provides a dashboard for HR professionals to monitor workforce stability.
 
-- **📊 ML Prediction**: Random Forest model trained on 30+ employee features
-- **🎯 Risk Assessment**: Automatic categorization into Low/Medium/High risk levels
-- **🤖 AI Retention Plans**: Hugging Face LLM integration for personalized action recommendations
-- **🔐 JWT Authentication**: Secure API access with bcrypt password hashing
-- **📈 Prediction History**: Track and review all predictions
-- **🐳 Docker Ready**: One-command deployment with docker-compose
+## Architecture
 
-## 🚀 Quick Start
+The system is built as a containerized microservices application:
+
+*   **Frontend**: Next.js 14, React, Tailwind CSS (Visualizing risk scores and metrics)
+*   **Backend**: FastAPI, Pydantic, SQLAlchemy (API, ML inference, Data validation)
+*   **Machine Learning**: Scikit-learn, Pandas, Imbalanced-learn (SMOTE for class imbalance)
+*   **Database**: PostgreSQL (Data persistence)
+*   **Infrastructure**: Docker, Docker Compose
+
+## Features
+
+*   **Real-time Prediction**: Instant churn risk analysis based on 30+ employee attributes.
+*   **Interactive Dashboard**: Data visualization and history tracking.
+*   **Risk Categorization**: Automatic classification (Low/Medium/High) with visual indicators.
+*   **Secure Authentication**: JWT-based user session management.
+
+## Installation
 
 ### Prerequisites
 
-- Docker & Docker Compose
-- Hugging Face API token (for AI retention plans)
+*   Docker Desktop & Docker Compose
+*   Node.js 18+ (for local frontend dev)
+*   Python 3.10+ (for local backend dev)
 
-### 1. Clone and Configure
+### Quick Start (Docker)
 
-```bash
-cd RetentionAI
+1.  **Clone the repository**
+    ```bash
+    git clone <repository-url>
+    cd retention-ai
+    ```
 
-# Create environment file
-cp .env.example .env
+2.  **Start services**
+    ```bash
+    docker-compose up --build -d
+    ```
 
-# Edit .env and add your HF_TOKEN
-```
+3.  **Access the application**
+    *   Frontend: `http://localhost:3000`
+    *   API Docs: `http://localhost:8000/docs`
 
-### 2. Start with Docker
+### Local Development
 
-```bash
-docker-compose up -d
-```
-
-### 3. Train the ML Model
-
-```bash
-# Enter backend container
-docker exec -it retentionai-backend bash
-
-# Train model
-python ml/ml_pipeline.py
-```
-
-### 4. Access the Application
-
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8000
-- **API Docs**: http://localhost:8000/docs
-
-## 📁 Project Structure
-
-```
-RetentionAI/
-├── backend/
-│   ├── app/
-│   │   ├── main.py           # FastAPI application
-│   │   ├── config.py         # Settings
-│   │   ├── database.py       # PostgreSQL connection
-│   │   ├── models.py         # SQLAlchemy models
-│   │   ├── schemas.py        # Pydantic schemas
-│   │   └── routers/
-│   │       ├── auth.py       # JWT authentication
-│   │       ├── predict.py    # Churn prediction
-│   │       └── retention.py  # AI retention plans
-│   ├── ml/
-│   │   ├── ml_pipeline.py    # Training pipeline
-│   │   └── model.pkl         # Trained model
-│   └── tests/
-├── frontend/
-│   └── src/app/
-│       ├── page.tsx          # Landing page
-│       ├── login/            # Login page
-│       ├── register/         # Registration
-│       └── dashboard/        # Main dashboard
-├── data/
-│   └── datas.csv             # Employee dataset
-├── docker-compose.yml
-└── .env.example
-```
-
-## 🔌 API Endpoints
-
-### Authentication
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/auth/register` | Register new user |
-| POST | `/auth/login` | Get JWT token |
-| GET | `/auth/me` | Get current user |
-
-### Prediction (JWT Protected)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/predict` | Predict churn probability |
-| GET | `/predict/history` | Get prediction history |
-
-### Retention Plans (JWT Protected)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/retention/generate-retention-plan` | AI-generated plan |
-| POST | `/retention/generate-fallback` | Rule-based plan |
-
-## 🧠 Machine Learning
-
-The ML pipeline (`ml/ml_pipeline.py`) includes:
-
-1. **EDA**: Correlation analysis, visualizations with Seaborn
-2. **Preprocessing**: OneHotEncoder + StandardScaler
-3. **Models**: Logistic Regression, Random Forest
-4. **Evaluation**: Confusion Matrix, ROC-AUC, Classification Report
-5. **Optimization**: GridSearchCV for hyperparameters
-
-Expected performance: **ROC-AUC > 0.80**
-
-## 🤖 Generative AI Integration
-
-Uses Hugging Face Inference API with structured JSON output:
-
-- **Model**: `Qwen/Qwen2.5-7B-Instruct` (configurable)
-- **Provider**: Nebius (configurable)
-- **Output**: Exactly 3 personalized retention actions
-
-## 🧪 Testing
-
-```bash
-cd backend
-pip install pytest pytest-asyncio httpx
-pytest tests/ -v
-```
-
-## 🔧 Development
-
-### Backend (without Docker)
-
+**Backend**
 ```bash
 cd backend
 python -m venv venv
-venv\Scripts\activate  # Windows
+source venv/bin/activate  # or venv\Scripts\activate on Windows
 pip install -r requirements.txt
-
-# Train model first
-python ml/ml_pipeline.py
-
-# Run server
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
 ```
 
-### Frontend (without Docker)
-
+**Frontend**
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-## 📝 Environment Variables
+## API Documentation
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DATABASE_URL` | PostgreSQL connection string | `postgresql://postgres:postgres@localhost:5432/retentionai` |
-| `SECRET_KEY` | JWT signing key | Change in production! |
-| `HF_TOKEN` | Hugging Face API token | Required for AI plans |
-| `HF_MODEL` | LLM model name | `Qwen/Qwen2.5-7B-Instruct` |
-| `HF_PROVIDER` | Inference provider | `nebius` |
+The backend exposes a Swagger UI at `/docs`. Key endpoints:
 
-## 📄 License
+*   `POST /auth/login`: Authenticate and retrieve JWT.
+*   `POST /predict`: Submit employee metrics for churn analysis.
+*   `GET /predict/history`: Retrieve past analyses.
 
-MIT License - See LICENSE file for details.
+## License
 
----
-
-Built with ❤️ for HR professionals
+Proprietary. All rights reserved.
