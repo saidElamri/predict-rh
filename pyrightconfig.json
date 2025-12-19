@@ -1,0 +1,32 @@
+{
+    "exclude": [
+        "**/backend/venv/**",
+        "**/node_modules/**",
+        "**/__pycache__/**",
+        "**/backend/ml/figures/**",
+        "**/data/**",
+        "**/.next/**",
+        "**/frontend/**",
+        "**/.git/**",
+        "**/notebooks/**",
+        "**/*.ipynb"
+    ],
+    "ignore": [
+        "**/backend/venv/**"
+    ],
+    "venvPath": "C:/Users/dickson/.venvs",
+    "venv": "retentionai",
+    "pythonVersion": "3.11",
+    "typeCheckingMode": "basic",
+    "reportMissingImports": "warning",
+    "reportMissingTypeStubs": false,
+    "reportUnusedImport": "warning",
+    "reportUnusedVariable": "warning",
+    "useLibraryCodeForTypes": true,
+    "executionEnvironments": [
+        {
+            "root": "backend",
+            "extraPaths": []
+        }
+    ]
+}

@@ -1,0 +1,26 @@
+# Pyrefly Configuration
+# Limits analysis scope to reduce memory usage
+
+[tool.pyrefly]
+# Only analyze the backend Python code
+project_includes = ["backend"]
+
+# Exclude large/unnecessary directories
+project_excludes = [
+    "backend/venv",
+    "backend/ml/figures",
+    "frontend",
+    "node_modules",
+    "data",
+    "notebooks",
+    ".next",
+    ".git",
+    "__pycache__",
+    "*.ipynb",
+]
+
+# Reduce memory by limiting parallel analysis
+# workers = 2
+
+# Python version
+python_version = "3.11"
