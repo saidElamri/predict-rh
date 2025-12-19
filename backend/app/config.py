@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     
     # Database
-    DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/retentionai"
+    DATABASE_URL: str = "postgresql://postgres:postgres@127.0.0.1:5433/retentionai"
     
     # JWT
     SECRET_KEY: str = "retentionai-super-secret-key-change-in-production"
@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = True
+        extra = "ignore"
 
 
 @lru_cache()
