@@ -18,10 +18,10 @@ async def lifespan(app: FastAPI):
     """Application lifespan events."""
     # Startup: Create database tables
     Base.metadata.create_all(bind=engine)
-    print("✓ Database tables created")
+    print(" Database tables created")
     yield
     # Shutdown
-    print("✓ Application shutdown")
+    print(" Application shutdown")
 
 
 # Create FastAPI application
@@ -35,10 +35,10 @@ personalized retention plans using Machine Learning and Generative AI.
 
 ### Features
 
-- 🔐 **JWT Authentication** - Secure API access
-- 📊 **Churn Prediction** - ML-powered probability estimation
-- 🤖 **AI Retention Plans** - Personalized action recommendations
-- 📈 **Prediction History** - Track all predictions
+-  **JWT Authentication** - Secure API access
+-  **Churn Prediction** - ML-powered probability estimation
+-  **AI Retention Plans** - Personalized action recommendations
+-  **Prediction History** - Track all predictions
 
 ### Authentication
 
